@@ -1,38 +1,72 @@
 return {
 	"nvim-treesitter/nvim-treesitter",
-	event = { "BufReadPre", "BufNewFile" },
+	branch = "main",
+	lazy = false, -- bcuz unsupported
 	build = ":TSUpdate",
-	dependencies = {
-		"nvim-treesitter/nvim-treesitter-textobjects",
-	},
 	config = function()
-		require("nvim-treesitter.configs").setup({
-			-- A list of parser names, or "all" (the five listed parsers should always be installed)
-			ensure_installed = { "javascript", "typescript", "lua", "vim", "vimdoc", "query" },
-			-- Install parsers synchronously (only applied to `ensure_installed`)
-			sync_install = false,
-			-- Automatically install missing parsers when entering buffer
-			-- Recommendation: set to false if you don't have `tree-sitter` CLI installed locally
-			auto_install = true,
-			highlight = {
-				enable = true,
-				-- Set this to `true` if you depend on 'syntax' being enabled (like for indentation).
-				-- Using this option may slow down your editor, and you may see some duplicate highlights.
-				-- Instead of true it can also be a list of languages
-				additional_vim_regex_highlighting = false,
-			},
-			indent = {
-				enable = true,
-			},
-			incremental_selection = {
-				enable = true,
-				keymaps = {
-					init_selection = "<C-space>",
-					node_incremental = "<C-space>",
-					scope_incremental = false,
-					node_decremental = "<bs>",
-				},
-			},
+		local ts = require("nvim-treesitter")
+
+		ts.setup({})
+
+		-- a.k.a `ensure_installed`
+		ts.install({ "javascript", "typescript", "lua", "vim", "vimdoc", "query" })
+
+		-- Parsers nvim-treesitter knows how to install. used by auto-install
+		local available = {}
+		for _, lang in ipairs(ts.get_available()) do
+			available[lang] = true
+		end
+
+		local function is_installed(lang)
+			return vim.list_contains(ts.get_installed(), lang)
+		end
+
+		-- Replaces `highlight = { enable = true }` and `indent = { enable = true }`.
+		local function start(buf, lang)
+			if not vim.api.nvim_buf_is_valid(buf) then
+				return
+			end
+			if not pcall(vim.treesitter.start, buf, lang) then
+				return -- parser failed to load; keep regex syntax
+			end
+			vim.bo[buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+			-- additional_vim_regex_highlighting = false is the default behaviour of start()
+		end
+
+		vim.api.nvim_create_autocmd("FileType", {
+			group = vim.api.nvim_create_augroup("aziznal_treesitter", { clear = true }),
+			callback = function(args)
+				local lang = vim.treesitter.language.get_lang(args.match) or args.match
+
+				if is_installed(lang) then
+					start(args.buf, lang)
+				elseif available[lang] then
+					-- Replaces `auto_install = true`: install, then start when done.
+					ts.install(lang):await(function(err)
+						if err then
+							return
+						end
+						vim.schedule(function()
+							start(args.buf, lang)
+						end)
+					end)
+				else
+					-- Not a treesitter language (or not in nvim-treesitter); try a
+					-- bundled parser and silently fall back to regex syntax.
+					start(args.buf, lang)
+				end
+			end,
 		})
+
+		-- Replaces `incremental_selection`. nvim-treesitter main removed the module;
+		-- Neovim 0.12 ships vim.treesitter.select() instead.
+		vim.keymap.set({ "n", "x" }, "<C-space>", function()
+			vim.treesitter.select("parent", vim.v.count1)
+		end, { desc = "Treesitter: start / grow selection" })
+
+		vim.keymap.set("x", "<BS>", function()
+			vim.treesitter.select("child", vim.v.count1)
+		end, { desc = "Treesitter: shrink selection" })
+		-- scope_incremental = false: nothing to map.
 	end,
 }
