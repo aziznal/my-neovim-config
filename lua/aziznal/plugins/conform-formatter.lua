@@ -7,8 +7,8 @@ return {
 
       formatters_by_ft = {
         lua = { "stylua", stop_after_first = true },
-        css = { "prettierd", stop_after_first = true },
-        html = { "prettierd", stop_after_first = true },
+        css = { "oxfmt", "prettierd", stop_after_first = true },
+        html = { "oxfmt", "prettierd", stop_after_first = true },
 
         -- note: may need to install oxfmt globally via `pnpm i -g oxfmt`
         javascript = { "oxfmt", "prettierd", stop_after_first = true, timeout_ms = 2000 },
@@ -16,9 +16,9 @@ return {
         typescript = { "oxfmt", "prettierd", stop_after_first = true, timeout_ms = 2000 },
         typescriptreact = { "oxfmt", "prettierd", stop_after_first = true, timeout_ms = 2000 },
 
-        markdown = { "prettierd", stop_after_first = true },
-        json = { "prettierd", stop_after_first = true },
-        jsonc = { "prettierd", stop_after_first = true },
+        markdown = { "oxfmt", "prettierd", stop_after_first = true },
+        json = { "oxfmt", "prettierd", stop_after_first = true },
+        jsonc = { "oxfmt", "prettierd", stop_after_first = true },
         go = { "gofmt", stop_after_first = true },
 
         rust = { "rustfmt", stop_after_first = true },
