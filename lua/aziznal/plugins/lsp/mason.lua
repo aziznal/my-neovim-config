@@ -10,6 +10,8 @@ return {
         "emmet_ls",
         "cssls",
         "tailwindcss",
+        "basedpyright", -- python types and completion
+        "ruff",         -- python lint and format
       },
     },
     dependencies = {
