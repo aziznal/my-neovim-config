@@ -10,10 +10,11 @@ return {
         css = { "prettierd", stop_after_first = true },
         html = { "prettierd", stop_after_first = true },
 
-        javascript = { "prettierd", stop_after_first = true, timeout_ms = 2000 },
-        javascriptreact = { "prettierd", stop_after_first = true, timeout_ms = 2000 },
-        typescript = { "prettierd", stop_after_first = true, timeout_ms = 2000 },
-        typescriptreact = { "prettierd", stop_after_first = true, timeout_ms = 2000 },
+        -- note: may need to install oxfmt globally via `pnpm i -g oxfmt`
+        javascript = { "oxfmt", "prettierd", stop_after_first = true, timeout_ms = 2000 },
+        javascriptreact = { "oxfmt", "prettierd", stop_after_first = true, timeout_ms = 2000 },
+        typescript = { "oxfmt", "prettierd", stop_after_first = true, timeout_ms = 2000 },
+        typescriptreact = { "oxfmt", "prettierd", stop_after_first = true, timeout_ms = 2000 },
 
         markdown = { "prettierd", stop_after_first = true },
         json = { "prettierd", stop_after_first = true },
